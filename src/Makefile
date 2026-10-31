@@ -11,3 +11,8 @@ prog: #for sram
 
 clean:
 	rm -rf $(filename).blif $(filename).asc $(filename).json $(filename).bin
+
+test:
+	iverilog -g2012 -o simulated_processor proj1_tb.sv
+	vvp simulated_processor
+
