@@ -1,0 +1,10 @@
+
+src/*.asc
+src/*.json
+src/*.bin
+src/simulated_processor
+src/*.vcd
+test/rv32i_test0.txt
+test/rv32i_test1.txt
+test/rv32i_test2.txt
+test/rv32i_test3.txt
