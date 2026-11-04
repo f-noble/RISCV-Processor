@@ -8,7 +8,7 @@ module alu (
     output logic [31:0] alu_out // result of operation
 );
 
-    always_ff begin
+    always_comb begin
         case ({funct7_bit,funct3})
             4'b0000: // add
                 alu_out = op1 + op2;
