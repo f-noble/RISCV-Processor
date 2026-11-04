@@ -16,3 +16,6 @@ test:
 	iverilog -g2012 -o simulated_processor proj1_tb.sv
 	vvp simulated_processor
 
+lint:
+	clear
+	verilator --lint-only -Wall -Wno-PROCASSINIT $(file)
