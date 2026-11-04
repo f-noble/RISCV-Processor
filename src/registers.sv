@@ -1,4 +1,4 @@
-// Register File
+// register file
 // x0 is always 0 even after being written to
 // x1-x31 are 32-bit binary registers
 
@@ -17,14 +17,14 @@ module registers (
     logic [31:0] regs [31:0];
     assign regs[0]=32'b0;
 
-    // Write input value to destination register
+    // write input value to destination register
     always_ff @(posedge clk) begin
         if (wren && rd != 0) begin
             regs[rd] <= rdv;
         end
     end
 
-    //
+    // set values to be read from source registers
     always_comb begin
         rs1v = regs[rs1];
         rs2v = regs[rs2];
