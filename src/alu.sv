@@ -1,7 +1,6 @@
 // arithmetic logic unit
 
 module alu (
-    input logic clk, 
     input logic [31:0] op1, // operands
     input logic [31:0] op2,
     input logic [2:0] funct3, // define operation (instruction[14:12])
@@ -31,6 +30,8 @@ module alu (
                 alu_out = op1 | op2;
             4'b0111: // and
                 alu_out = op1 & op2;
+            default: // funct7 set to 1
+                alu_out = 32'bX;
         endcase
     end
     
