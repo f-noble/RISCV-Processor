@@ -15,6 +15,9 @@ module top (
 
     logic [3:0] state = 0;
     logic [3:0] nextState = 0;
+    logic [8:0] programCounter = 0;
+
+    logic programCounterSelect = 0;
 
     always_comb begin
         case (state)
@@ -39,6 +42,15 @@ module top (
             WRITE_BACK: begin
             end
         endcase
+    end
+
+    always_ff @(posedge clk) begin
+        if (programCounterSelect) begin
+            // jump
+        end
+        else begin
+            programCounter = programCounter + 32'd4;
+        end
     end
 
     always_ff @(posedge clk) begin
