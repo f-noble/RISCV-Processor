@@ -14,17 +14,18 @@ module top (
     } state;
 
     logic [3:0] state = 0;
-    logic [3:0] nextState = 0;
-    logic [8:0] programCounter = 0;
+    logic [3:0] next_state = 0;
+    logic [31:0] program_counter = {20'd1, 12'd0};
 
-    logic programCounterSelect = 0;
+    // binary instructions
+    logic program_counter_select = 0;
 
     always_comb begin
         case (state)
-            STATE_0: nextState = STATE_1;
-            STATE_1: nextState = STATE_2;
-            STATE_2: nextState = WRITE_BACK;
-            WRITE_BACK: nextState = STATE_0;
+            STATE_0: next_state = STATE_1;
+            STATE_1: next_state = STATE_2;
+            STATE_2: next_state = WRITE_BACK;
+            WRITE_BACK: next_state = STATE_0;
         endcase
     end
 
@@ -45,16 +46,16 @@ module top (
     end
 
     always_ff @(posedge clk) begin
-        if (programCounterSelect) begin
+        if (program_counter_select) begin
             // jump
         end
         else begin
-            programCounter = programCounter + 32'd4;
+            program_counter = program_counter + 32'd4;
         end
     end
 
     always_ff @(posedge clk) begin
-        state <= nextState;
+        state <= next_state;
     end
 
 endmodule
