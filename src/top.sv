@@ -3,24 +3,26 @@
 `include "alu.sv"
 
 module top (
-    input logic clk
+    input logic clk,
+    output logic LED,
+    output logic RGB_R,
+    output logic RGB_G,
+    output logic RGB_B
 );
 
-    typedef enum {
-        STATE_0 = 0,
-        STATE_1 = 1,
-        STATE_2 = 2,
-        WRITE_BACK = 3
-    } state_values;
+    parameter STATE_0 = 2'd0;
+    parameter STATE_1 = 2'd1;
+    parameter STATE_2 = 2'd2;
+    parameter WRITE_BACK = 2'd3;
 
     parameter S_TYPE_OPCODE = 5'b01000;
     parameter B_TYPE_OPCODE = 5'b11000;
 
     // current state values
-    logic [3:0] state = 0;
-    logic [3:0] next_state = 0;
+    logic [1:0] state;
+    logic [1:0] next_state;
     logic [31:0] program_counter = {20'd1, 12'd0};
-    logic [31:0] current_instruction = 0;
+    logic [31:0] current_instruction;
     logic [31:0] alu_out;
     logic [31:0] rs1v;
     logic [31:0] rs2v;
@@ -35,11 +37,17 @@ module top (
 
     // binary instructions
     logic program_counter_select = 0;
-    logic write_alu = 0;
     logic write_register;
-    logic write_mem = 0;
+    logic write_mem;
     
     // logic [31:0] prepare for next thing;
+
+    initial begin
+        state = STATE_0;
+
+        program_counter_select = 0;
+        write_mem = 0;
+    end
 
     always_comb begin
         case (state)
@@ -52,8 +60,11 @@ module top (
 
     always_comb begin
         if (state == WRITE_BACK && opcode != S_TYPE_OPCODE && opcode != B_TYPE_OPCODE) begin
-            write_alu = 1;
+            write_register = 1;
             // "prepare for next thing" = value;
+        end
+        else begin
+            write_register = 0;
         end
     end
 
@@ -66,7 +77,7 @@ module top (
             STATE_2: begin
             end
             WRITE_BACK: begin
-                program_counter = program_counter + 32'd4;
+                program_counter <= program_counter + 32'd4;
             end
         endcase
     end
@@ -86,16 +97,23 @@ module top (
         .rs2v       (rs2v)
     );
 
-    memory mem (
+    memory #(
+        .IMEM_INIT_FILE_PREFIX   ("../test/counter_test"),
+        .DMEM_INIT_FILE_PREFIX   ("")
+    ) mem (
         .clk            (clk),
-        .funct3         (),
-        .dmem_wren      (),
-        .demem_address  (),
-        .dmem_data_in   (),
+        .funct3         (funct3),
+        .dmem_wren      (write_mem),
+        .dmem_address   (0),
+        .dmem_data_in   (0),
         .imem_address   (program_counter),
         .imem_data_out  (current_instruction),
         .dmem_data_out  (),
-        .reset          ()
+        .reset          (),
+        .led            (LED),
+        .red            (RGB_R),
+        .green          (RGB_G),
+        .blue           (RGB_B)
     );
 
     alu alu (

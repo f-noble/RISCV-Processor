@@ -17,5 +17,4 @@ test:
 	vvp simulated_processor
 
 lint:
-	clear
 	verilator --lint-only -Wall -Wno-PROCASSINIT $(file)

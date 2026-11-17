@@ -15,7 +15,15 @@ module registers (
 );
 
     logic [31:0] regs [31:0];
-    assign regs[0]=32'b0;
+
+    initial begin
+        for (int i = 0; i < 32; i++) begin
+            regs[i] = 32'b0;
+        end
+
+        //testing
+        regs[2] = 32'd2;
+    end
 
     // write input value to destination register
     always_ff @(posedge clk) begin
