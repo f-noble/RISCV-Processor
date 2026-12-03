@@ -19,6 +19,7 @@ module top (
     parameter S_TYPE_OPCODE = 5'b01000;
     parameter B_TYPE_OPCODE = 5'b11000;
     parameter LOAD_I_TYPE_OPCODE = 5'b00000;
+    parameter ALU_I_TYPE_OPCODE = 5'b00100;
 
     // current state values
     logic [1:0] state;
@@ -83,6 +84,7 @@ module top (
     // assign alu_operand 2
     always_comb begin
         case (opcode)
+            ALU_I_TYPE_OPCODE,
             LOAD_I_TYPE_OPCODE: begin
                 alu_op2 = immed_value; //read memory
             end

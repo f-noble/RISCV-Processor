@@ -25,7 +25,7 @@ module registers (
         regs[2] = 32'd2;
     end
 
-    logic reg1;
+    logic [31:0] reg1;
     assign reg1 = regs[1];
 
     // write input value to destination register
