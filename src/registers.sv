@@ -25,6 +25,9 @@ module registers (
         regs[2] = 32'd2;
     end
 
+    logic reg1;
+    assign reg1 = regs[1];
+
     // write input value to destination register
     always_ff @(posedge clk) begin
         if (wren && rd != 0) begin

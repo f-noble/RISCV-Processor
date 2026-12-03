@@ -5,11 +5,35 @@ module alu (
     input logic [31:0] op2,
     input logic [2:0] funct3, // define operation (instruction[14:12])
     input logic funct7_bit, // only 1 bit (instruction[30]) is used in base isa
+    input logic [4:0] opcode,
     output logic [31:0] alu_out // result of operation
 );
 
+    localparam R_TYPE_OPCODE = 5'b01100;
+    localparam ALU_I_TYPE_OPCODE = 5'b00100;
+
+    logic actual_funct_7;
+    logic [2:0] actual_funct_3;
+
     always_comb begin
-        case ({funct7_bit,funct3})
+        if(opcode == R_TYPE_OPCODE || opcode == ALU_I_TYPE_OPCODE) begin
+            actual_funct_3 = funct3;
+            if((funct3 == 3'b000 && opcode == R_TYPE_OPCODE) || funct3 == 3'b101) begin
+                actual_funct_7 = funct7_bit;
+            end
+            else begin
+                actual_funct_7 = 1'b0;
+            end
+        end
+        else begin
+        actual_funct_3 = 3'b000;
+            actual_funct_7 = 1'b0;
+        end
+        
+    end
+
+    always_comb begin
+        case ({actual_funct_7,actual_funct_3})
             4'b0000: // add
                 alu_out = op1 + op2;
             4'b1000: // subtract

@@ -1,6 +1,7 @@
 `include "memory.sv"
 `include "registers.sv"
 `include "alu.sv"
+`include "immed_gen.sv"
 
 module top (
     input logic clk,
@@ -17,6 +18,7 @@ module top (
 
     parameter S_TYPE_OPCODE = 5'b01000;
     parameter B_TYPE_OPCODE = 5'b11000;
+    parameter LOAD_I_TYPE_OPCODE = 5'b00000;
 
     // current state values
     logic [1:0] state;
@@ -41,6 +43,14 @@ module top (
     logic write_mem;
     
     // logic [31:0] prepare for next thing;
+    
+    // choosing inputs and outputs
+    logic [31:0] alu_op2;
+    logic [31:0] dest_reg_value;
+    logic [31:0] mem_out;
+
+    logic [31:0] immed_value;
+    
 
     initial begin
         state = STATE_0;
@@ -68,6 +78,32 @@ module top (
         end
     end
 
+    assign load_from_mem = opcode == 5'b00000;
+
+    // assign alu_operand 2
+    always_comb begin
+        case (opcode)
+            LOAD_I_TYPE_OPCODE: begin
+                alu_op2 = immed_value; //read memory
+            end
+            default: begin
+                alu_op2 = rs2v;
+            end
+        endcase
+    end
+
+    // assign destination register input value
+    always_comb begin
+        case (opcode)
+            LOAD_I_TYPE_OPCODE: begin
+                dest_reg_value = mem_out; //read memory
+            end
+            default: begin
+                dest_reg_value = alu_out;
+            end
+        endcase
+    end
+
     always_ff @(posedge clk) begin
         case (state)
             STATE_0: begin
@@ -86,12 +122,17 @@ module top (
         state <= next_state;
     end
 
+    immed_gen immed_gen (
+        .current_instruction    (current_instruction[31:2]),
+        .immediate_value(immed_value)
+    );        
+
     registers registers (
         .clk        (clk),
         .rs1        (rs1),
         .rs2        (rs2),
         .rd         (rd),
-        .rdv        (alu_out),
+        .rdv        (dest_reg_value),
         .wren       (write_register),
         .rs1v       (rs1v),
         .rs2v       (rs2v)
@@ -104,11 +145,11 @@ module top (
         .clk            (clk),
         .funct3         (funct3),
         .dmem_wren      (write_mem),
-        .dmem_address   (0),
+        .dmem_address   (alu_out),
         .dmem_data_in   (0),
         .imem_address   (program_counter),
         .imem_data_out  (current_instruction),
-        .dmem_data_out  (),
+        .dmem_data_out  (mem_out),
         .reset          (),
         .led            (LED),
         .red            (RGB_R),
@@ -118,9 +159,10 @@ module top (
 
     alu alu (
         .op1            (rs1v),
-        .op2            (rs2v),
+        .op2            (alu_op2),
         .funct3         (funct3),
         .funct7_bit     (funct7[5]),
+        .opcode         (opcode),
         .alu_out        (alu_out)
     );
 
