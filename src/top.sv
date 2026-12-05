@@ -16,13 +16,15 @@ module top (
     parameter STATE_2 = 2'd2;
     parameter WRITE_BACK = 2'd3;
 
+    parameter LUI_U_TYPE_OPCODE = 5'b01101;
+    parameter AUIPC_U_TYPE_OPCODE = 5'b00101;
     parameter S_TYPE_OPCODE = 5'b01000;
     parameter B_TYPE_OPCODE = 5'b11000;
     parameter LOAD_I_TYPE_OPCODE = 5'b00000;
     parameter ALU_I_TYPE_OPCODE = 5'b00100;
 
     // current state values
-    logic [1:0] state;
+    logic [1:0] state = STATE_0;
     logic [1:0] next_state;
     logic [31:0] program_counter = {20'd1, 12'd0};
     logic [31:0] current_instruction;
@@ -46,6 +48,8 @@ module top (
     // logic [31:0] prepare for next thing;
     
     // choosing inputs and outputs
+   
+    logic [31:0] alu_op1;
     logic [31:0] alu_op2;
     logic [31:0] dest_reg_value;
     logic [31:0] mem_out;
@@ -54,7 +58,7 @@ module top (
     
 
     initial begin
-        state = STATE_0;
+        // state = STATE_0;
 
         program_counter_select = 0;
         write_mem = 0;
@@ -79,11 +83,24 @@ module top (
         end
     end
 
-    assign load_from_mem = opcode == 5'b00000;
+
+
+    // assign alu_operand 1
+    always_comb begin
+        case (opcode)
+            LUI_U_TYPE_OPCODE: begin
+                alu_op1 = 32'b0; // add zero to upper immediate
+            end
+            default: begin
+                alu_op1 = rs1v;
+            end
+        endcase
+    end
 
     // assign alu_operand 2
     always_comb begin
         case (opcode)
+            LUI_U_TYPE_OPCODE,
             ALU_I_TYPE_OPCODE,
             LOAD_I_TYPE_OPCODE: begin
                 alu_op2 = immed_value; //read memory
@@ -106,7 +123,7 @@ module top (
         endcase
     end
 
-    always_ff @(posedge clk) begin
+    always_ff @(negedge clk) begin
         case (state)
             STATE_0: begin
             end
@@ -120,7 +137,7 @@ module top (
         endcase
     end
 
-    always_ff @(posedge clk) begin
+    always_ff @(negedge clk) begin
         state <= next_state;
     end
 
@@ -160,7 +177,7 @@ module top (
     );
 
     alu alu (
-        .op1            (rs1v),
+        .op1            (alu_op1),
         .op2            (alu_op2),
         .funct3         (funct3),
         .funct7_bit     (funct7[5]),

@@ -29,7 +29,7 @@ module registers (
     assign reg1 = regs[1];
 
     // write input value to destination register
-    always_ff @(posedge clk) begin
+    always_ff @(negedge clk) begin
         if (wren && rd != 0) begin
             regs[rd] <= rdv;
         end
