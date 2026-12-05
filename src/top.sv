@@ -91,6 +91,9 @@ module top (
             LUI_U_TYPE_OPCODE: begin
                 alu_op1 = 32'b0; // add zero to upper immediate
             end
+            AUIPC_U_TYPE_OPCODE: begin
+                alu_op1 = program_counter; // add to upper immediate
+            end
             default: begin
                 alu_op1 = rs1v;
             end
@@ -101,6 +104,7 @@ module top (
     always_comb begin
         case (opcode)
             LUI_U_TYPE_OPCODE,
+            AUIPC_U_TYPE_OPCODE,
             ALU_I_TYPE_OPCODE,
             LOAD_I_TYPE_OPCODE: begin
                 alu_op2 = immed_value; //read memory
