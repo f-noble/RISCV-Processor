@@ -22,11 +22,13 @@ module top (
     parameter B_TYPE_OPCODE = 5'b11000;
     parameter LOAD_I_TYPE_OPCODE = 5'b00000;
     parameter ALU_I_TYPE_OPCODE = 5'b00100;
+    parameter J_TYPE_OPCODE = 5'b11011;
 
     // current state values
     logic [1:0] state = STATE_0;
     logic [1:0] next_state;
     logic [31:0] program_counter = {20'd1, 12'd0};
+    logic [31:0] next_instruction;
     logic [31:0] current_instruction;
     logic [31:0] alu_out;
     logic [31:0] rs1v;
@@ -41,7 +43,6 @@ module top (
     logic [4:0] opcode;
 
     // binary instructions
-    logic program_counter_select = 0;
     logic write_register;
     logic write_mem;
     
@@ -59,8 +60,6 @@ module top (
 
     initial begin
         // state = STATE_0;
-
-        program_counter_select = 0;
         write_mem = 0;
     end
 
@@ -91,8 +90,9 @@ module top (
             LUI_U_TYPE_OPCODE: begin
                 alu_op1 = 32'b0; // add zero to upper immediate
             end
+            J_TYPE_OPCODE,
             AUIPC_U_TYPE_OPCODE: begin
-                alu_op1 = program_counter; // add to upper immediate
+                alu_op1 = program_counter; // add to upper immediate or jump and link
             end
             default: begin
                 alu_op1 = rs1v;
@@ -103,6 +103,7 @@ module top (
     // assign alu_operand 2
     always_comb begin
         case (opcode)
+            J_TYPE_OPCODE,
             LUI_U_TYPE_OPCODE,
             AUIPC_U_TYPE_OPCODE,
             ALU_I_TYPE_OPCODE,
@@ -121,10 +122,17 @@ module top (
             LOAD_I_TYPE_OPCODE: begin
                 dest_reg_value = mem_out; //read memory
             end
+            J_TYPE_OPCODE: begin
+                dest_reg_value = next_instruction;
+            end
             default: begin
                 dest_reg_value = alu_out;
             end
         endcase
+    end
+
+    always_comb begin
+        next_instruction = program_counter + 32'd4;
     end
 
     always_ff @(negedge clk) begin
@@ -136,7 +144,14 @@ module top (
             STATE_2: begin
             end
             WRITE_BACK: begin
-                program_counter <= program_counter + 32'd4;
+                case (opcode)
+                    J_TYPE_OPCODE: begin
+                        program_counter <= alu_out;
+                    end
+                    default: begin
+                        program_counter <= next_instruction;
+                    end
+                endcase
             end
         endcase
     end
