@@ -23,6 +23,7 @@ module top (
     parameter LOAD_I_TYPE_OPCODE = 5'b00000;
     parameter ALU_I_TYPE_OPCODE = 5'b00100;
     parameter J_TYPE_OPCODE = 5'b11011;
+    parameter JALR_I_TYPE_OPCODE = 5'b11001;
 
     // current state values
     logic [1:0] state = STATE_0;
@@ -103,6 +104,7 @@ module top (
     // assign alu_operand 2
     always_comb begin
         case (opcode)
+            JALR_I_TYPE_OPCODE,
             J_TYPE_OPCODE,
             LUI_U_TYPE_OPCODE,
             AUIPC_U_TYPE_OPCODE,
@@ -122,6 +124,7 @@ module top (
             LOAD_I_TYPE_OPCODE: begin
                 dest_reg_value = mem_out; //read memory
             end
+            JALR_I_TYPE_OPCODE,
             J_TYPE_OPCODE: begin
                 dest_reg_value = next_instruction;
             end
@@ -147,6 +150,9 @@ module top (
                 case (opcode)
                     J_TYPE_OPCODE: begin
                         program_counter <= alu_out;
+                    end
+                    JALR_I_TYPE_OPCODE: begin
+                        program_counter <= {alu_out[31:1], 1'b0};
                     end
                     default: begin
                         program_counter <= next_instruction;
