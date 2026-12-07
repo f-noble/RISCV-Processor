@@ -27,6 +27,10 @@ module registers (
 
     logic [31:0] reg1;
     assign reg1 = regs[1];
+    logic [31:0] reg7;
+    assign reg7 = regs[7];
+    logic [31:0] reg4;
+    assign reg4 = regs[4];
 
     // write input value to destination register
     always_ff @(negedge clk) begin
