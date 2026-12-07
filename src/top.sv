@@ -155,6 +155,14 @@ module top (
                     JALR_I_TYPE_OPCODE: begin
                         program_counter <= {alu_out[31:1], 1'b0};
                     end
+                    B_TYPE_OPCODE: begin
+                        if (alu_out[0] ^ funct3[0]) begin
+                            program_counter <= program_counter + immed_value;
+                        end
+                        else begin
+                            program_counter <= next_instruction;
+                        end
+                    end
                     default: begin
                         program_counter <= next_instruction;
                     end

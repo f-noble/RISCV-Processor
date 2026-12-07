@@ -11,6 +11,7 @@ module alu (
 
     localparam R_TYPE_OPCODE = 5'b01100;
     localparam ALU_I_TYPE_OPCODE = 5'b00100;
+    localparam B_TYPE_OPCODE = 5'b11000;
 
     logic actual_funct_7;
     logic [2:0] actual_funct_3;
@@ -22,11 +23,34 @@ module alu (
                 actual_funct_7 = funct7_bit;
             end
             else begin
-                actual_funct_7 = 1'b0;
+                actual_funct_7 = 1'b0; // ignore immediate using funct3 bit
             end
         end
+        else if (opcode == B_TYPE_OPCODE) begin
+            case (funct3)
+                3'b000,
+                3'b001: begin // branch if equal or not
+                    actual_funct_3 = 3'b111;
+                    actual_funct_7 = 1'b1;
+                end
+                3'b100,
+                3'b101: begin // branch if less than or not
+                    actual_funct_3 = 3'b010;
+                    actual_funct_7 = 1'b0;
+                end
+                3'b110,
+                3'b111: begin // branch if less than or not unsigned
+                    actual_funct_3 = 3'b011;
+                    actual_funct_7 = 1'b0;
+                end
+                default: begin
+                    actual_funct_3 = 3'bX;
+                    actual_funct_7 = 1'bX;
+                end
+            endcase
+        end
         else begin
-        actual_funct_3 = 3'b000;
+            actual_funct_3 = 3'b000;
             actual_funct_7 = 1'b0;
         end
         
@@ -54,6 +78,8 @@ module alu (
                 alu_out = op1 | op2;
             4'b0111: // and
                 alu_out = op1 & op2;
+            4'b1111: // arbitrary, if branch and equals
+                alu_out = (op1 == op2)? 32'b1 : 32'b0;
             default: // funct7 set to 1
                 alu_out = 32'bX;
         endcase
