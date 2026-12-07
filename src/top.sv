@@ -58,12 +58,6 @@ module top (
 
     logic [31:0] immed_value;
     
-
-    initial begin
-        // state = STATE_0;
-        write_mem = 0;
-    end
-
     always_comb begin
         case (state)
             STATE_0: next_state = STATE_1;
@@ -76,10 +70,16 @@ module top (
     always_comb begin
         if (state == WRITE_BACK && opcode != S_TYPE_OPCODE && opcode != B_TYPE_OPCODE) begin
             write_register = 1;
-            // "prepare for next thing" = value;
         end
         else begin
             write_register = 0;
+        end
+
+        if (state == STATE_2 && opcode == S_TYPE_OPCODE) begin
+            write_mem = 1;
+        end
+        else begin
+            write_mem = 0;
         end
     end
 
@@ -104,6 +104,7 @@ module top (
     // assign alu_operand 2
     always_comb begin
         case (opcode)
+            S_TYPE_OPCODE,
             JALR_I_TYPE_OPCODE,
             J_TYPE_OPCODE,
             LUI_U_TYPE_OPCODE,
@@ -190,7 +191,7 @@ module top (
         .funct3         (funct3),
         .dmem_wren      (write_mem),
         .dmem_address   (alu_out),
-        .dmem_data_in   (0),
+        .dmem_data_in   (rs2v),
         .imem_address   (program_counter),
         .imem_data_out  (current_instruction),
         .dmem_data_out  (mem_out),
