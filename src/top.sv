@@ -13,7 +13,7 @@ module top (
 
     parameter STATE_0 = 2'd0;
     parameter STATE_1 = 2'd1;
-    parameter STATE_2 = 2'd2;
+    parameter WRITE_MEM = 2'd2;
     parameter WRITE_BACK = 2'd3;
 
     parameter LUI_U_TYPE_OPCODE = 5'b01101;
@@ -61,14 +61,14 @@ module top (
     always_comb begin
         case (state)
             STATE_0: next_state = STATE_1;
-            STATE_1: next_state = STATE_2;
-            STATE_2: next_state = WRITE_BACK;
+            STATE_1: next_state = WRITE_MEM;
+            WRITE_MEM: next_state = WRITE_BACK;
             WRITE_BACK: next_state = STATE_0;
         endcase
     end
 
     always_comb begin
-        if (state == STATE_2 && opcode == S_TYPE_OPCODE) begin
+        if (state == WRITE_MEM && opcode == S_TYPE_OPCODE) begin
             write_mem = 1;
         end
         else begin
@@ -145,7 +145,7 @@ module top (
             end
             STATE_1: begin
             end
-            STATE_2: begin
+            WRITE_MEM: begin
             end
             WRITE_BACK: begin
                 case (opcode)
