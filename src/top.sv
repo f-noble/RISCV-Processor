@@ -11,7 +11,7 @@ module top (
     output logic RGB_B
 );
 
-    parameter STATE_0 = 2'd0;
+    parameter DECODE = 2'd0;
     parameter STATE_1 = 2'd1;
     parameter WRITE_MEM = 2'd2;
     parameter WRITE_BACK = 2'd3;
@@ -26,7 +26,7 @@ module top (
     parameter JALR_I_TYPE_OPCODE = 5'b11001;
 
     // current state values
-    logic [1:0] state = STATE_0;
+    logic [1:0] state = DECODE;
     logic [1:0] next_state;
     logic [31:0] program_counter = {20'd1, 12'd0};
     logic [31:0] next_instruction;
@@ -60,10 +60,10 @@ module top (
     
     always_comb begin
         case (state)
-            STATE_0: next_state = STATE_1;
+            DECODE: next_state = STATE_1;
             STATE_1: next_state = WRITE_MEM;
             WRITE_MEM: next_state = WRITE_BACK;
-            WRITE_BACK: next_state = STATE_0;
+            WRITE_BACK: next_state = DECODE;
         endcase
     end
 
@@ -141,7 +141,7 @@ module top (
 
     always_ff @(negedge clk) begin
         case (state)
-            STATE_0: begin
+            DECODE: begin
             end
             STATE_1: begin
             end
