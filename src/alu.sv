@@ -73,7 +73,7 @@ module alu (
             4'b0101: // shift right logical
                 alu_out = op1 >> op2[4:0];
             4'b1101: // shift op1 right arithmetic (copy op1[31]) by 5 lsb of op2
-                alu_out = op1 >>> op2[4:0];
+                alu_out = $signed(op1) >>> op2[4:0];
             4'b0110: // or
                 alu_out = op1 | op2;
             4'b0111: // and
