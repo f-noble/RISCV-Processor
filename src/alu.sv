@@ -17,6 +17,7 @@ module alu (
     logic [2:0] actual_funct_3;
 
     always_comb begin
+        // choose funct_3 and funct_7 according to the desired operations
         if(opcode == R_TYPE_OPCODE || opcode == ALU_I_TYPE_OPCODE) begin
             actual_funct_3 = funct3;
             if((funct3 == 3'b000 && opcode == R_TYPE_OPCODE) || funct3 == 3'b101) begin
@@ -26,6 +27,7 @@ module alu (
                 actual_funct_7 = 1'b0; // ignore immediate using funct3 bit
             end
         end
+        // specify funct_3 and funct_7 for branch type instructions
         else if (opcode == B_TYPE_OPCODE) begin
             case (funct3)
                 3'b000,
@@ -49,6 +51,7 @@ module alu (
                 end
             endcase
         end
+        // use as available adder
         else begin
             actual_funct_3 = 3'b000;
             actual_funct_7 = 1'b0;

@@ -16,6 +16,7 @@ module registers (
 
     logic [31:0] regs [31:0];
 
+    // initialize 32 reigsters to 0
     initial begin
         for (int i = 0; i < 32; i++) begin
             regs[i] = 32'b0;

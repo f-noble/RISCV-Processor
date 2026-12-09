@@ -47,8 +47,6 @@ module top (
     logic write_register;
     logic write_mem;
     
-    // logic [31:0] prepare for next thing;
-    
     // choosing inputs and outputs
    
     logic [31:0] alu_op1;
@@ -58,6 +56,7 @@ module top (
 
     logic [31:0] immed_value;
     
+    // choose next state
     always_comb begin
         case (state)
             DECODE: next_state = STATE_1;
@@ -67,6 +66,7 @@ module top (
         endcase
     end
 
+    // set write_mem and write_register when writing is desired
     always_comb begin
         if (state == WRITE_MEM && opcode == S_TYPE_OPCODE) begin
             write_mem = 1;
@@ -82,8 +82,6 @@ module top (
             write_register = 0;
         end
     end
-
-
 
     // assign alu_operand 1
     always_comb begin
@@ -143,6 +141,7 @@ module top (
             end
             WRITE_MEM: begin
             end
+            // switch program counter depending on instruction
             WRITE_BACK: begin
                 case (opcode)
                     J_TYPE_OPCODE: begin
