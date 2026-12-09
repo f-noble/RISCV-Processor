@@ -192,7 +192,7 @@ module top (
     );
 
     memory #(
-        .IMEM_INIT_FILE_PREFIX   ("../test/counter_test"),
+        .IMEM_INIT_FILE_PREFIX   ("../test/rv32i_test"),
         .DMEM_INIT_FILE_PREFIX   ("")
     ) mem (
         .clk            (clk),
