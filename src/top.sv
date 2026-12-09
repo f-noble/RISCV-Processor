@@ -68,18 +68,18 @@ module top (
     end
 
     always_comb begin
-        if (state == WRITE_BACK && opcode != S_TYPE_OPCODE && opcode != B_TYPE_OPCODE) begin
-            write_register = 1;
-        end
-        else begin
-            write_register = 0;
-        end
-
         if (state == STATE_2 && opcode == S_TYPE_OPCODE) begin
             write_mem = 1;
         end
         else begin
             write_mem = 0;
+        end
+
+        if (state == WRITE_BACK && opcode != S_TYPE_OPCODE && opcode != B_TYPE_OPCODE) begin
+            write_register = 1;
+        end
+        else begin
+            write_register = 0;
         end
     end
 
