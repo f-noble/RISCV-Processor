@@ -135,10 +135,6 @@ module top (
         endcase
     end
 
-    always_comb begin
-        next_instruction = program_counter + 32'd4;
-    end
-
     always_ff @(negedge clk) begin
         case (state)
             DECODE: begin
@@ -225,4 +221,5 @@ module top (
     assign rd = current_instruction[11:7];
     assign rs1 = current_instruction[19:15];
     assign rs2 = current_instruction[24:20];
+    assign next_instruction = current_instruction + 32'd4;
 endmodule
