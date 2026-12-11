@@ -133,7 +133,7 @@ module top (
         endcase
     end
 
-    always_ff @(negedge clk) begin
+    always_ff @(posedge clk) begin
         case (state)
             DECODE: begin
             end
@@ -166,7 +166,7 @@ module top (
         endcase
     end
 
-    always_ff @(negedge clk) begin
+    always_ff @(posedge clk) begin
         state <= next_state;
     end
 

@@ -77,7 +77,7 @@ module registers (
     */
 
     // write input value to destination register
-    always_ff @(negedge clk) begin
+    always_ff @(posedge clk) begin
         if (wren && rd != 0) begin
             regs[rd] <= rdv;
         end
