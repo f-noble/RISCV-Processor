@@ -23,10 +23,12 @@
 // microseconds (mod 2^32) since the processor started (0xFFFFFFF4, R). These 
 // can be accessed through the data memory ports.
 
+`include "led_matrix_controller.sv"
+
 module memory #(
     parameter IMEM_INIT_FILE_PREFIX = "", 
     parameter DMEM_INIT_FILE_PREFIX = "", 
-    parameter CLK_FREQ = 12000000
+    parameter CLK_FREQ = 3000000
 )(
     input logic     clk, 
     input logic     [2:0] funct3, 
@@ -424,6 +426,17 @@ module memory #(
     assign reset = 1'b1;
 
 endmodule
+
+
+led_matrix_controller led_matrix_controller (
+    .clk            (clk),
+    .set_display    (set_display), 
+    .input_bitmap   (green_in),
+
+    .is_displaying  (set_display_value),
+    .output_bitmap  (green_value),
+);
+
 
 module memory_array #(
     parameter INIT_FILE = ""
