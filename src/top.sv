@@ -12,7 +12,7 @@ module top (
 );
 
     parameter DECODE = 2'd0;
-    parameter STATE_1 = 2'd1;
+    // parameter STATE_1 = 2'd1;
     parameter WRITE_MEM = 2'd2;
     parameter WRITE_BACK = 2'd3;
 
@@ -59,10 +59,11 @@ module top (
     // choose next state
     always_comb begin
         case (state)
-            DECODE: next_state = STATE_1;
-            STATE_1: next_state = WRITE_MEM;
+            DECODE: next_state = WRITE_MEM;
+            // STATE_1: next_state = WRITE_MEM;
             WRITE_MEM: next_state = WRITE_BACK;
             WRITE_BACK: next_state = DECODE;
+            default: next_state = 2'bX;
         endcase
     end
 
@@ -137,8 +138,8 @@ module top (
         case (state)
             DECODE: begin
             end
-            STATE_1: begin
-            end
+            // STATE_1: begin
+            // end
             WRITE_MEM: begin
             end
             // switch program counter depending on instruction
