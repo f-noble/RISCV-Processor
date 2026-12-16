@@ -55,6 +55,8 @@ module top (
     logic [31:0] mem_out;
 
     logic [31:0] immed_value;
+
+    logic clk_out;
     
     // choose next state
     always_comb begin
@@ -134,7 +136,7 @@ module top (
         endcase
     end
 
-    always_ff @(posedge clk) begin
+    always_ff @(posedge clk_out) begin
         case (state)
             DECODE: begin
             end
@@ -164,10 +166,13 @@ module top (
                     end
                 endcase
             end
+            default: begin
+                program_counter <= 32'dX;
+            end
         endcase
     end
 
-    always_ff @(posedge clk) begin
+    always_ff @(posedge clk_out) begin
         state <= next_state;
     end
 
@@ -177,7 +182,7 @@ module top (
     );        
 
     registers registers (
-        .clk        (clk),
+        .clk        (clk_out),
         .rs1        (rs1),
         .rs2        (rs2),
         .rd         (rd),
@@ -191,7 +196,7 @@ module top (
         .IMEM_INIT_FILE_PREFIX   ("../test/rv32i_test"),
         .DMEM_INIT_FILE_PREFIX   ("")
     ) mem (
-        .clk            (clk),
+        .clk            (clk_out),
         .funct3         (funct3),
         .dmem_wren      (write_mem),
         .dmem_address   (alu_out),
@@ -217,9 +222,9 @@ module top (
 
     SB_PLL40_CORE #(
         .FEEDBACK_PATH  ("SIMPLE"),
-        .DIVR           (4'd15),     // Divide by DIVR + 1
-        .DIVF           (3'd4),     // Multiply by DIVF + 1
-        .DIVQ           (3'd0),     // Divide by 2 ^ DIVQ
+        .DIVR           (4'd0),     // Divide by DIVR + 1
+        .DIVF           (7'd0),     // Multiply by DIVF + 1
+        .DIVQ           (3'd2),     // Divide by 2 ^ DIVQ
         .FILTER_RANGE   (3'd1)
     ) u9 (
         .REFERENCECLK   (clk),
