@@ -1,8 +1,8 @@
-// orchestrates loading pixels to shift register for the current frame, handles delays to set FPS, and tells driver when to transmit loaded pixels
+// orchestrates loading pixels to shift register for the current frame, and tells driver when to transmit loaded pixels
 module controller (
     input logic clk,
     input logic start_displaying,
-    output logic load_sreg, // asserted for a clock cycle when the pixel value at the current frame should be transmitted
+    output logic load_sreg, // asserted for a clock cycle when the next pixel value should be transmitted
     output logic transmit_pixel, // asserted for TRANSMIT_CYCLES cycles to instruct the driver to request and transmit the pixel rgb value from the shift register to the matrix
     output logic ready_to_display,
     output logic done_displaying,
@@ -17,7 +17,6 @@ module controller (
     localparam [2:0] TRANSMIT_PIXEL = 3'b100;
 
     localparam [8:0] TRANSMIT_CYCLES    = 9'd360;       // = 24 bits / pixel x 15 cycles / bit
-    localparam [19:0] IDLE_CYCLES       = 20'd351832;   // = 375000 - 64 x (360 + 2) for 32 frames / second
 
     logic state = IDLE;
     logic next_state;
@@ -27,16 +26,14 @@ module controller (
     logic [2:0] next_transmit_phase;
 
     logic [5:0] pixel_counter = 6'd0;
-    // logic [4:0] frame_counter = 5'd0;
     logic [8:0] transmit_counter = 9'd0;
-    logic [19:0] idle_counter = 20'd0;
 
     logic transmit_pixel_done;
     logic idle_done;
 
     
     assign transmit_pixel_done = (transmit_counter == TRANSMIT_CYCLES - 1);
-    assign idle_done = start_displaying;
+    assign idle_done = start_displaying; // stop idling when frame requested
     assign done_displaying = finished_displaying;
 
     // set states from combinational logic each cycle
@@ -64,7 +61,7 @@ module controller (
                     next_state = IDLE;
                 else
                     next_state = TRANSMIT_FRAME;
-            IDLE: // start transmitting when full time for a frame has elapsed
+            IDLE: // start transmitting
                 if (idle_done)
                     next_state = TRANSMIT_FRAME;
                 else
@@ -87,19 +84,13 @@ module controller (
         end
     end
 
-    // increment index of pixel memory to transmit each time a pixel has been transmitted
+    // increment pixel index to the next pixel each time a pixel has been transmitted
     always_ff @(negedge clk) begin
         if ((state == TRANSMIT_FRAME) && transmit_pixel_done) begin
             pixel_counter <= pixel_counter + 1;
         end
     end
 
-    // after waiting for a frame to be done, index memory representing next frame
-    // always_ff @(negedge clk) begin
-        // if (idle_done) begin
-            // frame_counter <= frame_counter + 1;
-        // end
-    // end
 
     // count how many cycles pixels have been transmitting for 
     always_ff @(negedge clk) begin
@@ -110,20 +101,8 @@ module controller (
             transmit_counter <= 9'd0;
         end
     end
-
-    // count how many cycles have gone by since the last pixel this frame finished transmitting
-    always_ff @(negedge clk) begin
-        if (state == IDLE) begin
-            idle_counter <= idle_counter + 1;
-        end
-        else begin
-            idle_counter <= 20'd0;
-        end
-    end
-
     
     assign pixel = pixel_counter;
-    // assign frame = frame_counter;
 
     assign load_sreg = (transmit_phase == LOAD_SREG);
     assign transmit_pixel = (transmit_phase == TRANSMIT_PIXEL);

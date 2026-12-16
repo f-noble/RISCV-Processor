@@ -223,6 +223,8 @@ module top (
         .alu_out        (alu_out)
     );
 
+    // A 3MHz PLL generator. Surprisingly not needed after adding LED matrix
+
     // SB_PLL40_CORE #(
     //     .FEEDBACK_PATH  ("SIMPLE"),
     //     .DIVR           (4'd0),     // Divide by DIVR + 1
