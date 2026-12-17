@@ -120,8 +120,8 @@ module memory #(
     logic dmem_write_word;
     logic dmem_write_halfword;
 
-    logic [1:0] set_display = 1'b0;
-    logic [1:0] is_displaying = 1'b0;
+    logic set_display = 1'b0;
+    logic is_displaying;
     logic [31:0] rgb_matrix_data_0 = 32'b0;
     logic [31:0] rgb_matrix_data_1 = 32'b0;
 
