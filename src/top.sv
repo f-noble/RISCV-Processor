@@ -57,6 +57,7 @@ module top (
     logic [31:0] immed_value;
 
     logic clk_out;
+    assign clk_out = clk; // to test in testbench without PLL
     
     // choose next state
     always_comb begin
@@ -220,18 +221,18 @@ module top (
         .alu_out        (alu_out)
     );
 
-    SB_PLL40_CORE #(
-        .FEEDBACK_PATH  ("SIMPLE"),
-        .DIVR           (4'd0),     // Divide by DIVR + 1
-        .DIVF           (7'd0),     // Multiply by DIVF + 1
-        .DIVQ           (3'd2),     // Divide by 2 ^ DIVQ
-        .FILTER_RANGE   (3'd1)
-    ) u9 (
-        .REFERENCECLK   (clk),
-        .PLLOUTCORE     (clk_out),
-        .BYPASS         (1'b0),
-        .RESETB         (1'b1)
-    );
+    // SB_PLL40_CORE #(
+    //     .FEEDBACK_PATH  ("SIMPLE"),
+    //     .DIVR           (4'd0),     // Divide by DIVR + 1
+    //     .DIVF           (7'd0),     // Multiply by DIVF + 1
+    //     .DIVQ           (3'd2),     // Divide by 2 ^ DIVQ
+    //     .FILTER_RANGE   (3'd1)
+    // ) u9 (
+    //     .REFERENCECLK   (clk),
+    //     .PLLOUTCORE     (clk_out),
+    //     .BYPASS         (1'b0),
+    //     .RESETB         (1'b1)
+    // );
 
     assign funct3 = current_instruction[14:12];
     assign funct7 = current_instruction[31:25];
