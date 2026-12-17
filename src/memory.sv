@@ -42,7 +42,8 @@ module memory #(
     output logic    led,                    // Active-high PWM output for user LED
     output logic    red,                    // Active-high PWM output for red LED
     output logic    green,                  // Active-high PWM output for green LED
-    output logic    blue                    // Active-high PWM output for blue LED
+    output logic    blue,                   // Active-high PWM output for blue LED
+    output logic    _48b
 );
 
     localparam TICKS_PER_MILLISECOND = CLK_FREQ / 1000;
@@ -463,7 +464,8 @@ module memory #(
         .input_bitmap   ({rgb_matrix_data_0, rgb_matrix_data_1}),
 
         .is_displaying  (is_displaying),
-        .output_bitmap  ()
+        .output_bitmap  (),
+        ._48b           (_48b)
     );
 
 endmodule

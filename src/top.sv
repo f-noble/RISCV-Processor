@@ -8,7 +8,8 @@ module top (
     output logic LED,
     output logic RGB_R,
     output logic RGB_G,
-    output logic RGB_B
+    output logic RGB_B,
+    output logic _48b
 );
 
     parameter DECODE = 2'd0;
@@ -209,7 +210,8 @@ module top (
         .led            (LED),
         .red            (RGB_R),
         .green          (RGB_G),
-        .blue           (RGB_B)
+        .blue           (RGB_B),
+        ._48b           (_48b)
     );
 
     alu alu (
