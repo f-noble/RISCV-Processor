@@ -19,9 +19,9 @@ module controller (
     localparam [8:0] TRANSMIT_CYCLES    = 9'd360;       // = 24 bits / pixel x 15 cycles / bit
     localparam [19:0] IDLE_CYCLES       = 20'd351832;   // = 375000 - 64 x (360 + 2) for 32 frames / second
 
-    logic state = TRANSMIT_FRAME;
+    logic state = IDLE;
     logic next_state;
-    logic finished_displaying = 1'b0;
+    logic finished_displaying = 1'b1;
 
     logic [2:0] transmit_phase = READ_CH_VALS;
     logic [2:0] next_transmit_phase;
