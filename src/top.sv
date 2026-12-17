@@ -194,7 +194,7 @@ module top (
     );
 
     memory #(
-        .IMEM_INIT_FILE_PREFIX   ("../test/rv32i_test"),
+        .IMEM_INIT_FILE_PREFIX   ("../test/matrix_test"),
         .DMEM_INIT_FILE_PREFIX   ("")
     ) mem (
         .clk            (clk_out),

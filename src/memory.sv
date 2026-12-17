@@ -89,6 +89,8 @@ module memory #(
     logic is_millis;
     logic is_micros;
     logic is_dmem;
+    logic is_matrix_value;
+    logic is_matrix_control;
 
     logic [31:0] dmem_data_value = 32'd0;
     logic [31:0] dmem_dout;
@@ -117,6 +119,11 @@ module memory #(
     logic dmem_write_enable;
     logic dmem_write_word;
     logic dmem_write_halfword;
+
+    logic [1:0] set_display = 1'b0;
+    logic [1:0] is_displaying = 1'b0;
+    logic [31:0] rgb_matrix_data_0 = 32'b0;
+    logic [31:0] rgb_matrix_data_1 = 32'b0;
 
     // Instantiate instruction memory arrays
     memory_array #(
@@ -208,6 +215,9 @@ module memory #(
     assign is_millis = (dmem_address[31:2] == 30'h3FFFFFFE);
     assign is_micros = (dmem_address[31:2] == 30'h3FFFFFFD);
     assign is_dmem = (dmem_address[31:12] == 20'd0);
+
+    assign is_matrix_value = (dmem_address[31:2] == 30'h3FFFFFFC);
+    assign is_matrix_control = (dmem_address[31:2] == 30'h3FFFFFFB);
 
     // Register funct3 and two lsbs of dmem address to preserve data out even 
     // if funct3 and the dmem address change in the middle of the clock cycle.
@@ -391,6 +401,28 @@ module memory #(
         end
     end
 
+    // handle writes to the LED matrix
+    always_ff @(posedge clk) begin
+        // if matrix values are being written to, handle rgb matrix inputs
+        if (dmem_wren && is_matrix_value) begin
+            case (dmem_address[0])
+                1'b0: rgb_matrix_data_0 <= dmem_data_in;
+                1'b1: rgb_matrix_data_1 <= dmem_data_in;
+            endcase
+        end
+
+        // if matrix control is being written to, set display to the least significant bit
+        if (dmem_wren && is_matrix_control) begin
+            set_display <= dmem_data_in[0];
+        end
+
+        if (set_display) set_display <= 1'b0;
+    end
+
+    // always_ff @(negedge clk) begin
+    //     set_display <= ~set_display;
+    // end
+
     // Implement PWM control for LED / RGB outputs
     always_ff @(posedge clk) begin
         pwm_counter <= pwm_counter + 1;
@@ -425,18 +457,16 @@ module memory #(
 
     assign reset = 1'b1;
 
+    led_matrix_controller led_matrix_controller (
+        .clk            (clk),
+        .set_display    (set_display),
+        .input_bitmap   ({rgb_matrix_data_0, rgb_matrix_data_1}),
+
+        .is_displaying  (is_displaying),
+        .output_bitmap  ()
+    );
+
 endmodule
-
-
-led_matrix_controller led_matrix_controller (
-    .clk            (clk),
-    .set_display    (set_display), 
-    .input_bitmap   (green_in),
-
-    .is_displaying  (set_display_value),
-    .output_bitmap  (green_value),
-);
-
 
 module memory_array #(
     parameter INIT_FILE = ""
